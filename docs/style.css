@@ -1,11 +1,12 @@
 :root {
   color-scheme: dark;
-  --bg: #0e1b30;
-  --bg-2: #1b2d4f;
+  --bg: #0c0c0e;
+  --bg-2: #2a2a2f;
+  --band: rgba(255, 255, 255, 0.035);
   --card: rgba(255, 255, 255, 0.06);
   --border: rgba(255, 255, 255, 0.12);
-  --text: #eaf0fa;
-  --muted: #a9b6cc;
+  --text: #eef0f4;
+  --muted: #a8adb8;
   --accent: #19d3ff;
 }
 
@@ -18,8 +19,9 @@ body {
   font-family: "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, sans-serif;
   line-height: 1.65;
   color: var(--text);
-  background: linear-gradient(180deg, var(--bg-2), var(--bg) 480px) var(--bg);
+  background: linear-gradient(180deg, var(--bg-2), var(--bg) 520px) var(--bg);
   background-repeat: no-repeat;
+  overflow-x: hidden;
 }
 
 a { color: var(--accent); }
@@ -71,7 +73,18 @@ nav ul a:hover { color: var(--text); }
   margin-left: 8px;
 }
 
-section { padding: 36px 0; }
+/* Each section is a full-width band; the shadow and clip-path stretch it past the centered column. */
+section {
+  padding: 48px 0;
+  box-shadow: 0 0 0 100vmax transparent;
+  clip-path: inset(0 -100vmax);
+  border-top: 1px solid var(--border);
+}
+
+section:nth-of-type(even) {
+  background: var(--band);
+  box-shadow: 0 0 0 100vmax var(--band);
+}
 h2 { font-size: 1.7rem; margin: 0 0 8px; }
 h3 { font-size: 1.1rem; margin: 0 0 6px; }
 .lede { color: var(--muted); margin: 0 0 24px; }
@@ -136,9 +149,9 @@ summary { cursor: pointer; font-weight: 600; }
 details p { margin: 10px 0 0; color: var(--muted); }
 
 footer {
-  border-top: 1px solid var(--border);
-  margin-top: 40px;
+  margin-top: 0;
   padding: 28px 0 48px;
+  border-top: 1px solid var(--border);
   color: var(--muted);
   font-size: 0.95rem;
   text-align: center;
