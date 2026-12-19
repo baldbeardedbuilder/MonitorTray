@@ -59,23 +59,9 @@ jobs:
       - name: Setup WinApp CLI
         uses: microsoft/setup-WinAppCli@9288bd0729bd3f71e2ed1b9eb247dc91470b824e # v0.3.0
 
-      - name: Update Package.appxmanifest version
+      - name: Package sideload MSIX (x64, ARM64)
         shell: pwsh
-        run: |
-          $manifestPath = "MonitorTray/Package.appxmanifest"
-          $version = "${{ needs.build-and-test.outputs.version }}"
-
-          [xml]$manifest = Get-Content $manifestPath
-          $manifest.Package.Identity.Version = $version
-          $manifest.Save($manifestPath)
-
-          Write-Host "Updated Package.appxmanifest to version $version"
-
-      - name: Package x64 MSIX
-        run: winapp package MonitorTray/MonitorTray.csproj -c Release --arch x64 --no-sign --output "${{ github.workspace }}/packages/MonitorTray_${{ needs.build-and-test.outputs.version }}_x64.msix"
-
-      - name: Package ARM64 MSIX
-        run: winapp package MonitorTray/MonitorTray.csproj -c Release --arch arm64 --no-sign --output "${{ github.workspace }}/packages/MonitorTray_${{ needs.build-and-test.outputs.version }}_arm64.msix"
+        run: ./scripts/Build-Packages.ps1 -Version "${{ needs.build-and-test.outputs.version }}" -OutputDir "${{ github.workspace }}/packages"
 
       - name: Azure login
         uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0

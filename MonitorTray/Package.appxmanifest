@@ -11,7 +11,7 @@
   IgnorableNamespaces="uap uap5 uap10 rescap systemai">
 
   <Identity
-    Name="9CFDE8D4-E390-4E82-B702-24230B446472"
+    Name="BaldBeardedBuilder.MonitorTray"
     Publisher="CN=Bald Bearded Builder LLC, O=Bald Bearded Builder LLC, L=Odenville, S=Alabama, C=US"
     Version="1.0.0.0" />
 
