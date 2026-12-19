@@ -1,0 +1,10 @@
+{
+  "profiles": {
+    "Monitor Tray (Package)": {
+      "commandName": "MsixPackage"
+    },
+    "Monitor Tray (Unpackaged)": {
+      "commandName": "Project"
+    }
+  }
+}

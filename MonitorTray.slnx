@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="MonitorTray/MonitorTray.csproj" />
+  <Project Path="MonitorTray.Tests/MonitorTray.Tests.csproj" />
+</Solution>

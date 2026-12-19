@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Window
+    x:Class="MonitorTray.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Title="Monitor Tray">
+    <Window.SystemBackdrop>
+        <DesktopAcrylicBackdrop />
+    </Window.SystemBackdrop>
+
+    <StackPanel x:Name="Root" Padding="16" Spacing="12">
+        <TextBlock Text="Displays" Style="{StaticResource SubtitleTextBlockStyle}" />
+
+        <StackPanel x:Name="MonitorList" Spacing="6" />
+
+        <TextBlock Text="Project" Style="{StaticResource BodyStrongTextBlockStyle}" Margin="0,8,0,0" />
+
+        <Grid ColumnSpacing="8" RowSpacing="8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <Button x:Name="PcOnlyButton" Grid.Row="0" Grid.Column="0" HorizontalAlignment="Stretch"
+                    Tag="PcScreenOnly" Click="OnTopologyClick" Content="PC screen only" />
+            <Button x:Name="DuplicateButton" Grid.Row="0" Grid.Column="1" HorizontalAlignment="Stretch"
+                    Tag="Duplicate" Click="OnTopologyClick" Content="Duplicate" />
+            <Button x:Name="ExtendButton" Grid.Row="1" Grid.Column="0" HorizontalAlignment="Stretch"
+                    Tag="Extend" Click="OnTopologyClick" Content="Extend" />
+            <Button x:Name="SecondOnlyButton" Grid.Row="1" Grid.Column="1" HorizontalAlignment="Stretch"
+                    Tag="SecondScreenOnly" Click="OnTopologyClick" Content="Second screen only" />
+        </Grid>
+
+        <HyperlinkButton Content="Display settings" Click="OnOpenSettings" Padding="0" />
+    </StackPanel>
+</Window>

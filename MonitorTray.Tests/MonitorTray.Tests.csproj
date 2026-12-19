@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>MonitorTray.Tests</RootNamespace>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <!--
+    The app is a packaged WinUI project, which doesn't work well as a test reference.
+    The logic under test has no UI dependencies, so compile those files directly.
+  -->
+  <ItemGroup>
+    <Compile Include="..\MonitorTray\Native.cs" Link="Linked\Native.cs" />
+    <Compile Include="..\MonitorTray\Logic\*.cs" Link="Linked\Logic\%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="MSTest" Version="4.5.3" />
+  </ItemGroup>
+</Project>

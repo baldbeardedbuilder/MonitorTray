@@ -1,0 +1,127 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-test:
+    runs-on: windows-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup .NET 10 SDK
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 10.x
+
+      - name: Extract and format version from release tag
+        id: version
+        shell: pwsh
+        run: |
+          $version = "${{ github.ref_name }}" -replace '^v', ''
+
+          # MSIX versions need four parts (X.Y.Z.0)
+          if (($version -split '\.').Length -eq 3) {
+            $version = "$version.0"
+          }
+
+          Write-Host "Version: $version"
+          echo "version=$version" >> $env:GITHUB_OUTPUT
+
+      - name: Build
+        run: dotnet build MonitorTray.slnx
+
+      - name: Test
+        run: dotnet test MonitorTray.slnx --no-build
+
+  package:
+    needs: build-and-test
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup .NET 10 SDK
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 10.x
+
+      - name: Setup WinApp CLI
+        uses: microsoft/setup-WinAppCli@9288bd0729bd3f71e2ed1b9eb247dc91470b824e # v0.3.0
+
+      - name: Update Package.appxmanifest version
+        shell: pwsh
+        run: |
+          $manifestPath = "MonitorTray/Package.appxmanifest"
+          $version = "${{ needs.build-and-test.outputs.version }}"
+
+          [xml]$manifest = Get-Content $manifestPath
+          $manifest.Package.Identity.Version = $version
+          $manifest.Save($manifestPath)
+
+          Write-Host "Updated Package.appxmanifest to version $version"
+
+      - name: Package x64 MSIX
+        run: winapp package MonitorTray/MonitorTray.csproj -c Release --arch x64 --no-sign --output "${{ github.workspace }}/packages/MonitorTray_${{ needs.build-and-test.outputs.version }}_x64.msix"
+
+      - name: Package ARM64 MSIX
+        run: winapp package MonitorTray/MonitorTray.csproj -c Release --arch arm64 --no-sign --output "${{ github.workspace }}/packages/MonitorTray_${{ needs.build-and-test.outputs.version }}_arm64.msix"
+
+      - name: Azure login
+        uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
+        with:
+          creds: ${{ secrets.AZURE_CREDS }}
+
+      - name: Sign MSIX packages
+        uses: azure/artifact-signing-action@c7ab2a863ab5f9a846ddb8265964877ef296ee82 # v2.0.0
+        with:
+          endpoint: https://eus.codesigning.azure.net/
+          signing-account-name: bbb-signing
+          certificate-profile-name: BaldBeardedBuilder
+          files-folder: ${{ github.workspace }}\packages
+          files-folder-filter: msix
+          file-digest: SHA256
+          timestamp-rfc3161: http://timestamp.acs.microsoft.com
+          timestamp-digest: SHA256
+
+      - name: Verify MSIX signatures
+        shell: pwsh
+        run: |
+          $msixFiles = Get-ChildItem -Path "packages" -Filter "*.msix"
+
+          if ($msixFiles.Count -eq 0) {
+            Write-Error "No MSIX packages found!"
+            exit 1
+          }
+
+          foreach ($file in $msixFiles) {
+            $sig = Get-AuthenticodeSignature $file.FullName
+            Write-Host "$($file.Name): $($sig.Status) ($($sig.SignerCertificate.Subject))"
+            if ($sig.Status -ne 'Valid') {
+              Write-Error "Signature on $($file.Name) is not valid: $($sig.Status)"
+              exit 1
+            }
+          }
+
+      - name: Upload MSIX artifacts
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: msix-packages
+          path: packages/*.msix
+          retention-days: 7
+
+      - name: Create GitHub Release
+        shell: pwsh
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release create "${{ github.ref_name }}" (Get-ChildItem packages -Filter *.msix).FullName --generate-notes --title "${{ github.ref_name }}"
