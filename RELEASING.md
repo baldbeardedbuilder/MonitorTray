@@ -35,4 +35,14 @@ The package publisher in `Package.appxmanifest` has to match the signing certifi
 
 ## Not set up yet
 
-Monitor Tray isn't in the Microsoft Store or WinGet yet, so the workflow doesn't submit to either. When that changes, the WeatherExtension release workflow is the model to follow.
+Monitor Tray isn't published to the Microsoft Store or WinGet by the workflow yet. The first Store submission is manual (below); once it's live, add store-submit and winget-publish jobs modeled on the WeatherExtension release workflow.
+
+## Store packages
+
+The Store requires its own package identity (`BaldBeardedBuilder.MonitorTray`, publisher `CN=A8D6094E-...`) and re-signs the package, so Store packages are built unsigned with that identity. The release workflow doesn't build them yet; build them locally:
+
+```powershell
+.\scripts\Build-Packages.ps1 -Version 0.9.0 -Store -OutputDir $HOME\Desktop\MonitorTray-Store
+```
+
+Omit `-Store` to build the sideload packages with the LLC identity. The script restores `Package.appxmanifest` when it finishes.
