@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Monitor Tray: monitor controls in your system tray</title>
+  <meta name="description" content="Monitor Tray is a small Windows tray app. Turn any monitor on or off, switch display modes, and get your layout back exactly how you left it.">
+  <meta property="og:title" content="Monitor Tray">
+  <meta property="og:description" content="Turn any monitor on or off from your system tray, and get your layout back exactly how you left it.">
+  <meta property="og:image" content="https://baldbeardedbuilder.github.io/MonitorTray/logo.png">
+  <link rel="icon" type="image/svg+xml" href="logo.svg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="wrap">
+    <nav>
+      <a class="brand" href="#top"><img src="logo.svg" alt="">Monitor Tray</a>
+      <ul>
+        <li><a href="#install">Install</a></li>
+        <li><a href="#use">Use it</a></li>
+        <li><a href="#faq">FAQ</a></li>
+        <li><a href="https://github.com/baldbeardedbuilder/MonitorTray">GitHub</a></li>
+      </ul>
+    </nav>
+
+    <header class="hero" id="top">
+      <img src="logo.svg" alt="Monitor Tray logo">
+      <h1>Monitor Tray</h1>
+      <p>You've got a few monitors. Sometimes you want one of them to go dark. Monitor Tray puts that one click away, right in your system tray.</p>
+      <a class="button" href="#install">Get Monitor Tray</a>
+      <a class="button secondary" href="https://github.com/baldbeardedbuilder/MonitorTray/releases/latest">Latest release</a>
+    </header>
+
+    <section id="features">
+      <h2>What it does</h2>
+      <p class="lede">Click the tray icon and a small flyout opens right over it with every monitor you have plugged in.</p>
+      <div class="grid">
+        <div class="card">
+          <h3>On and off, per monitor</h3>
+          <p>Each monitor gets its own toggle. Flip it off and that display goes away. Flip it on and it's back.</p>
+        </div>
+        <div class="card">
+          <h3>Your layout comes back</h3>
+          <p>Position, resolution, refresh rate, and scale are restored when you re-enable a monitor. No dragging displays around in Settings afterward.</p>
+        </div>
+        <div class="card">
+          <h3>Remembers across restarts</h3>
+          <p>Quit the app, reboot, come back tomorrow. It still knows how each monitor was set up.</p>
+        </div>
+        <div class="card">
+          <h3>Display modes in one tap</h3>
+          <p>PC screen only, Duplicate, Extend, or Second screen only. Your current mode is highlighted.</p>
+        </div>
+        <div class="card">
+          <h3>No black screens</h3>
+          <p>It won't let you disable your last active display. Ask me how I know that was worth building.</p>
+        </div>
+        <div class="card">
+          <h3>Keyboard friendly</h3>
+          <p>You can get around the flyout without touching the mouse.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="install">
+      <h2>Install</h2>
+      <p class="lede">Monitor Tray needs Windows 10 (version 1809) or newer, on x64 or ARM64.</p>
+
+      <div class="grid stack">
+        <div class="card">
+          <h3>GitHub release</h3>
+          <p>Grab the <code>.msix</code> for your PC from the <a href="https://github.com/baldbeardedbuilder/MonitorTray/releases/latest">latest release</a>. Use <code>x64</code> for most PCs and <code>arm64</code> for Copilot+ PCs and other Arm devices. Double click it and choose Install.</p>
+          <p style="margin-top:10px">Or from PowerShell:</p>
+          <pre><code>Add-AppxPackage .\MonitorTray_0.9.0.0_x64.msix</code></pre>
+        </div>
+        <div class="card">
+          <h3>Microsoft Store <span class="soon">coming soon</span></h3>
+          <p>It's in review. When it's live, this is the easiest way to get it, and updates come along for free.</p>
+        </div>
+        <div class="card">
+          <h3>WinGet <span class="soon">coming soon</span></h3>
+          <p>Once the package is accepted, you'll be able to run this:</p>
+          <pre><code>winget install BaldBeardedBuilder.MonitorTray</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <section id="use">
+      <h2>Using it</h2>
+      <ol>
+        <li>Start Monitor Tray. A new icon shows up in your system tray. If you don't see it, check the hidden icons arrow.</li>
+        <li>Click the icon. The flyout opens with every connected monitor.</li>
+        <li>Flip a monitor's toggle to turn it off or back on.</li>
+        <li>Pick a display mode if you want to change how your screens work together.</li>
+        <li>Right click the icon and check <strong>Start with Windows</strong> if you want it running every time you sign in. Leave it unchecked if you'd rather launch it yourself.</li>
+      </ol>
+      <p>Windows re-applies your display settings whenever a monitor changes state, so your screens will flash for a moment. That's Windows, and Monitor Tray can't skip it.</p>
+    </section>
+
+    <section id="faq">
+      <h2>Questions</h2>
+
+      <details>
+        <summary>Does it work with any monitor?</summary>
+        <p>It works with the displays Windows knows about, so if a monitor shows up in Settings, it should show up in the flyout. I've only tried it on my own setup, which is why this is a 0.9. If a layout doesn't come back right on yours, open an issue and tell me what you've got plugged in.</p>
+      </details>
+
+      <details>
+        <summary>Where does it save my layouts?</summary>
+        <p>In <code>%LOCALAPPDATA%\MonitorTray\monitors.txt</code>. Delete that file any time and it starts fresh.</p>
+      </details>
+
+      <details>
+        <summary>Something went wrong. Where do I look?</summary>
+        <p>Errors go to <code>%USERPROFILE%\MonitorTray.log</code>. If you open an issue, pasting the relevant lines helps a lot.</p>
+      </details>
+
+      <details>
+        <summary>Does it send any data anywhere?</summary>
+        <p>No. It never connects to the internet. Read the short <a href="privacy.html">privacy policy</a> for the details.</p>
+      </details>
+
+      <details>
+        <summary>When shouldn't I use it?</summary>
+        <p>If you want to arrange or resize displays, Windows Settings does that better. Monitor Tray is for the quick on and off, and for getting back to where you were.</p>
+      </details>
+
+      <details>
+        <summary>How do I uninstall it?</summary>
+        <p>Open Settings, go to Apps, then Installed apps, find Monitor Tray, and choose Uninstall.</p>
+      </details>
+    </section>
+
+    <footer>
+      <p>Built by <a href="https://github.com/baldbeardedbuilder">Bald Bearded Builder</a>. MIT licensed.</p>
+      <p>
+        <a href="https://github.com/baldbeardedbuilder/MonitorTray">Source</a> ·
+        <a href="https://github.com/baldbeardedbuilder/MonitorTray/issues">Report a bug</a> ·
+        <a href="privacy.html">Privacy</a>
+      </p>
+    </footer>
+  </div>
+</body>
+</html>
