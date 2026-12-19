@@ -12,8 +12,9 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <a class="skip-link" href="#main">Skip to content</a>
   <div class="wrap">
-    <nav>
+    <nav aria-label="Main navigation">
       <a class="brand" href="#top"><img src="logo.svg" alt="">Monitor Tray</a>
       <ul>
         <li><a href="#install">Install</a></li>
@@ -24,14 +25,33 @@
     </nav>
 
     <header class="hero" id="top">
-      <img src="logo.svg" alt="Monitor Tray logo">
-      <h1>Monitor Tray</h1>
-      <p>You've got a few monitors. Sometimes you want one of them to go dark. Monitor Tray puts that one click away, right in your system tray.</p>
-      <a class="button" href="#install">Get Monitor Tray</a>
-      <a class="button secondary" href="https://github.com/baldbeardedbuilder/MonitorTray/releases/latest">Latest release</a>
+      <div class="hero-copy">
+        <p class="eyebrow">A little more control for Windows</p>
+        <h1>Your monitors.<br>Your call.</h1>
+        <p>You've got a few monitors. Sometimes you want one of them to go dark. Monitor Tray puts that one click away, right in your system tray.</p>
+        <div class="hero-actions">
+          <a class="button" href="#install">Get Monitor Tray <span aria-hidden="true">→</span></a>
+          <a class="button secondary" href="https://github.com/baldbeardedbuilder/MonitorTray/releases/latest">Latest release</a>
+        </div>
+        <p class="hero-meta">Windows 10 and 11 <span aria-hidden="true">·</span> Free and open source</p>
+      </div>
+      <figure class="hero-art">
+        <div class="display-scene">
+          <div class="scene-secondary" aria-hidden="true"><div class="monitor-screen"></div></div>
+          <div class="scene-tv" aria-hidden="true"><div class="tv-screen"></div></div>
+          <div class="monitor-frame">
+            <div class="monitor-screen">
+              <img src="monitor-tray-screenshot.png" width="362" height="445" alt="Monitor Tray flyout showing two enabled monitors and a disabled TV">
+            </div>
+          </div>
+        </div>
+        <figcaption>Monitor Tray, right from your system tray</figcaption>
+      </figure>
     </header>
 
+    <main id="main">
     <section id="features">
+      <p class="eyebrow">A little app that does its job</p>
       <h2>What it does</h2>
       <p class="lede">Click the tray icon and a small flyout opens right over it with every monitor you have plugged in.</p>
       <div class="grid">
@@ -63,6 +83,7 @@
     </section>
 
     <section id="install">
+      <p class="eyebrow">Get started</p>
       <h2>Install</h2>
       <p class="lede">Monitor Tray needs Windows 10 (version 1809) or newer, on x64 or ARM64.</p>
 
@@ -86,6 +107,7 @@
     </section>
 
     <section id="use">
+      <p class="eyebrow">Make it yours</p>
       <h2>Using it</h2>
       <ol>
         <li>Start Monitor Tray. A new icon shows up in your system tray. If you don't see it, check the hidden icons arrow.</li>
@@ -98,6 +120,7 @@
     </section>
 
     <section id="faq">
+      <p class="eyebrow">The details</p>
       <h2>Questions</h2>
 
       <details>
@@ -127,6 +150,7 @@
         <p>Open Settings, go to Apps, then Installed apps, find Monitor Tray, and choose Uninstall.</p>
       </details>
     </section>
+    </main>
 
     <footer>
       <p>Built by <a href="https://github.com/baldbeardedbuilder">Bald Bearded Builder</a>. MIT licensed.</p>
