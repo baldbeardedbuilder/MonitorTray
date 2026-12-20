@@ -8,6 +8,10 @@ You've got a few monitors. Sometimes you want all of them. Sometimes you want on
 
 Monitor Tray lives in your system tray and puts those controls right where you need them. Click the icon, and a small flyout shows up next to it with every monitor you have plugged in. No digging through Settings. No hunting for the right page.
 
+## Get it
+
+Monitor Tray is available in the [Microsoft Store](https://apps.microsoft.com/detail/9NZPK222KC34).
+
 ## What it does
 
 **Turn any monitor on or off.** Each monitor gets its own toggle. Flip it, and that display goes away. Flip it again, and it's back.
