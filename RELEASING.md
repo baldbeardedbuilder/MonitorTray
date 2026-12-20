@@ -33,9 +33,9 @@ The tag becomes the version. `v1.0.0` ships as `1.0.0.0`, because MSIX versions 
 
 The package publisher in `Package.appxmanifest` has to match the signing certificate. If you change one, change the other.
 
-## Not set up yet
+## Microsoft Store
 
-Monitor Tray isn't published to the Microsoft Store or WinGet by the workflow yet. The first Store submission is manual (below); once it's live, add store-submit and winget-publish jobs modeled on the WeatherExtension release workflow.
+Monitor Tray is available in the [Microsoft Store](https://apps.microsoft.com/detail/9NZPK222KC34). Store submissions are still manual, and the release workflow does not publish or submit packages to the Store or WinGet automatically.
 
 ## Store packages
 
