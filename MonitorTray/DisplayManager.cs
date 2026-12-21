@@ -103,7 +103,7 @@ internal static class DisplayManager
                 t.AdapterId.LowPart, t.AdapterId.HighPart, t.Id, devicePath));
         }
 
-        return result.OrderByDescending(m => m.IsActive).ThenByDescending(m => m.IsPrimary).ToList();
+        return result;
     }
 
     public static DisplayTopology GetTopology()
