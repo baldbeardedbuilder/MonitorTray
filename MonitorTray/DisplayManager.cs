@@ -64,7 +64,7 @@ internal static class DisplayManager
         var seen = new HashSet<(uint, int, uint)>();
         var unnamed = 0;
 
-        foreach (var path in all)
+        foreach (var path in MonitorOrdering.ByTarget(all))
         {
             var t = path.TargetInfo;
             if (t.TargetAvailable == 0 || !seen.Add((t.AdapterId.LowPart, t.AdapterId.HighPart, t.Id)))
