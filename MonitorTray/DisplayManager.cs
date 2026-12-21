@@ -64,7 +64,7 @@ internal static class DisplayManager
         var seen = new HashSet<(uint, int, uint)>();
         var unnamed = 0;
 
-        foreach (var path in all)
+        foreach (var path in MonitorOrdering.ByTarget(all))
         {
             var t = path.TargetInfo;
             if (t.TargetAvailable == 0 || !seen.Add((t.AdapterId.LowPart, t.AdapterId.HighPart, t.Id)))
@@ -103,7 +103,7 @@ internal static class DisplayManager
                 t.AdapterId.LowPart, t.AdapterId.HighPart, t.Id, devicePath));
         }
 
-        return result.OrderByDescending(m => m.IsActive).ThenByDescending(m => m.IsPrimary).ToList();
+        return result;
     }
 
     public static DisplayTopology GetTopology()
