@@ -12,7 +12,10 @@ public sealed record MonitorInfo(
     uint AdapterLow,
     int AdapterHigh,
     uint TargetId,
-    string DevicePath);
+    string DevicePath)
+{
+    internal MonitorIdentity Identity => new(AdapterLow, AdapterHigh, TargetId, DevicePath);
+}
 
 internal static class DisplayManager
 {

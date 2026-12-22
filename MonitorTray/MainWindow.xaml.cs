@@ -108,7 +108,7 @@ public sealed partial class MainWindow : Window
             {
                 var m = monitors[index];
                 MonitorList.Children.Add(BuildMonitorRow(m, canDisable: !(m.IsActive && activeCount <= 1),
-                    hotkeyIndex: index));
+                    hotkey: ((App)Application.Current).GetMonitorHotkey(m.Identity)));
             }
 
             var topology = DisplayManager.GetTopology();
@@ -126,7 +126,7 @@ public sealed partial class MainWindow : Window
     private static void Mark(Button button, bool current) =>
         button.Style = current ? (Style)Application.Current.Resources["AccentButtonStyle"] : null;
 
-    private UIElement BuildMonitorRow(MonitorInfo monitor, bool canDisable, int hotkeyIndex)
+    private UIElement BuildMonitorRow(MonitorInfo monitor, bool canDisable, int? hotkey)
     {
         var toggle = new ToggleSwitch
         {
@@ -166,15 +166,15 @@ public sealed partial class MainWindow : Window
         {
             if (_refreshing || _busy) return;
             var enable = toggle.IsOn;
-            await RunAsync(() => DisplayManager.SetMonitorEnabled(monitor, enable));
+            await RunAsync(() => App.SetMonitorEnabled(monitor.Identity, enable));
         };
 
         var text = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
         text.Children.Add(new TextBlock { Text = monitor.Name, TextTrimming = TextTrimming.CharacterEllipsis });
         text.Children.Add(new TextBlock
         {
-            Text = hotkeyIndex < MonitorHotkeys.Maximum
-                ? $"{monitor.Detail} · Alt+{hotkeyIndex + 1}"
+            Text = hotkey is { } key
+                ? $"{monitor.Detail} · Alt+{key}"
                 : monitor.Detail,
             Style = (Style)Application.Current.Resources["CaptionTextBlockStyle"],
             Foreground = (Brush)Application.Current.Resources["TextFillColorSecondaryBrush"],
@@ -221,9 +221,8 @@ public sealed partial class MainWindow : Window
         Root.IsHitTestVisible = false;
         try
         {
-            if (!await Task.Run(action))
+            if (!await App.DisplayOperations.RunAsync(action))
                 App.Log("Display change was rejected by Windows");
-            await Task.Delay(500); // let the display stack settle before re-querying
         }
         catch (Exception ex)
         {

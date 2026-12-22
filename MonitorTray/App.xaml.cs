@@ -23,6 +23,7 @@ public partial class App : Application
 {
     private MainWindow? _window;
     private TrayIcon? _tray;
+    internal static DisplayOperations DisplayOperations { get; } = new();
     
     /// <summary>
     /// Initializes the singleton application object.  This is the first line of authored code
@@ -54,7 +55,7 @@ public partial class App : Application
             RefreshMonitorHotkeys();
             window.RefreshIfVisible();
         };
-        _tray.MonitorHotkeyPressed += index => _ = ToggleMonitorAsync(index);
+        _tray.MonitorHotkeyPressed += monitor => _ = ToggleMonitorAsync(monitor);
         _tray.ExitRequested += () =>
         {
             _tray.Dispose();
@@ -66,21 +67,28 @@ public partial class App : Application
     }
 
     private void RefreshMonitorHotkeys() =>
-        _tray?.RegisterMonitorHotkeys(DisplayManager.GetMonitors().Count);
+        _tray?.RegisterMonitorHotkeys(DisplayManager.GetMonitors());
 
-    private async Task ToggleMonitorAsync(int monitorIndex)
+    internal int? GetMonitorHotkey(MonitorIdentity monitor) => _tray?.GetMonitorHotkey(monitor);
+
+    internal static bool SetMonitorEnabled(MonitorIdentity identity, bool? enabled)
     {
-        await Task.Run(() =>
+        var monitor = DisplayManager.GetMonitors().FirstOrDefault(m => m.Identity == identity);
+        return monitor is null || (enabled is { } value && monitor.IsActive == value) ||
+            DisplayManager.SetMonitorEnabled(monitor, enabled ?? !monitor.IsActive);
+    }
+
+    private async Task ToggleMonitorAsync(MonitorIdentity monitor)
+    {
+        try
         {
-            var monitors = DisplayManager.GetMonitors();
-            if (monitorIndex >= 0 && monitorIndex < monitors.Count)
-            {
-                var monitor = monitors[monitorIndex];
-                if (!DisplayManager.SetMonitorEnabled(monitor, !monitor.IsActive))
-                    Log("Display change was rejected by Windows");
-            }
-        });
-        await Task.Delay(500);
+            if (!await DisplayOperations.RunAsync(() => SetMonitorEnabled(monitor, null)))
+                Log("Display change was rejected by Windows");
+        }
+        catch (Exception ex)
+        {
+            Log($"Display change failed: {ex}");
+        }
         RefreshMonitorHotkeys();
         _window?.RefreshIfVisible();
     }

@@ -1,5 +1,7 @@
 namespace MonitorTray;
 
+internal readonly record struct MonitorIdentity(uint AdapterLow, int AdapterHigh, uint TargetId, string DevicePath);
+
 internal static class MonitorHotkeys
 {
     public const int Maximum = 9;

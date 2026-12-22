@@ -118,6 +118,7 @@ internal static class Native
 
     public const uint WM_DESTROY = 0x0002;
     public const uint WM_DISPLAYCHANGE = 0x007E;
+    public const uint WM_DEVICECHANGE = 0x0219;
     public const uint WM_COMMAND = 0x0111;
     public const uint WM_HOTKEY = 0x0312;
     public const uint WM_LBUTTONUP = 0x0202;
@@ -125,6 +126,22 @@ internal static class Native
     public const uint WM_USER = 0x0400;
 
     public const uint MOD_ALT = 0x0001;
+    public const uint MOD_NOREPEAT = 0x4000;
+
+    public const int DBT_DEVNODES_CHANGED = 0x0007;
+    public const int DBT_DEVICEARRIVAL = 0x8000;
+    public const int DBT_DEVICEREMOVECOMPLETE = 0x8004;
+    public const uint DBT_DEVTYP_DEVICEINTERFACE = 0x00000005;
+
+    [StructLayout(LayoutKind.Sequential)]
+    public struct DEV_BROADCAST_DEVICEINTERFACE
+    {
+        public uint Size;
+        public uint DeviceType;
+        public uint Reserved;
+        public Guid ClassGuid;
+        public ushort Name;
+    }
 
     public const uint NIM_ADD = 0, NIM_MODIFY = 1, NIM_DELETE = 2;
     public const uint NIF_MESSAGE = 1, NIF_ICON = 2, NIF_TIP = 4;
@@ -224,6 +241,12 @@ internal static class Native
 
     [DllImport("user32.dll", SetLastError = true)]
     public static extern bool UnregisterHotKey(IntPtr hWnd, int id);
+
+    [DllImport("user32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    public static extern IntPtr RegisterDeviceNotification(IntPtr recipient, ref DEV_BROADCAST_DEVICEINTERFACE filter, uint flags);
+
+    [DllImport("user32.dll", SetLastError = true)]
+    public static extern bool UnregisterDeviceNotification(IntPtr handle);
 
     [DllImport("user32.dll")]
     public static extern uint GetDpiForWindow(IntPtr hWnd);

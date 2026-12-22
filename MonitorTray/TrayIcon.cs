@@ -14,14 +14,15 @@ internal sealed class TrayIcon : IDisposable
     private readonly uint _taskbarCreated;
     private readonly string _tooltip;
     private readonly IntPtr _hwnd;
+    private readonly IntPtr _deviceNotification;
     private IntPtr _icon;
-    private int _registeredHotkeyCount;
+    private readonly MonitorHotkeyAssignments _hotkeys = new();
 
     public event Action? Clicked;
     public event Action? DisplayChanged;
     public event Action? ExitRequested;
     public event Action? StartupToggleRequested;
-    public event Action<int>? MonitorHotkeyPressed;
+    public event Action<MonitorIdentity>? MonitorHotkeyPressed;
 
     public bool StartupAvailable { get; set; }
     public bool StartupEnabled { get; set; }
@@ -41,6 +42,14 @@ internal sealed class TrayIcon : IDisposable
         };
         RegisterClassEx(ref wc);
         _hwnd = CreateWindowEx(0, ClassName, ClassName, 0, 0, 0, 0, 0, IntPtr.Zero, IntPtr.Zero, wc.hInstance, IntPtr.Zero);
+
+        var filter = new DEV_BROADCAST_DEVICEINTERFACE
+        {
+            Size = (uint)Marshal.SizeOf<DEV_BROADCAST_DEVICEINTERFACE>(),
+            DeviceType = DBT_DEVTYP_DEVICEINTERFACE,
+            ClassGuid = new Guid("e6f07b5f-ee97-4a90-b076-33f57bf4eaa7"),
+        };
+        _deviceNotification = RegisterDeviceNotification(_hwnd, ref filter, 0);
 
         var size = GetSystemMetrics(49); // SM_CXSMICON
         _icon = LoadImage(IntPtr.Zero, iconPath, 1, size, size, 0x10); // IMAGE_ICON, LR_LOADFROMFILE
@@ -66,28 +75,21 @@ internal sealed class TrayIcon : IDisposable
         Shell_NotifyIcon(NIM_ADD, ref data);
     }
 
-    public void RegisterMonitorHotkeys(int monitorCount)
+    public void RegisterMonitorHotkeys(IReadOnlyList<MonitorInfo> monitors)
     {
-        for (var id = 1; id <= MaximumHotkeyCount; id++)
-            UnregisterHotKey(_hwnd, id);
-
-        _registeredHotkeyCount = MonitorHotkeys.Count(monitorCount);
-        for (var index = 0; index < _registeredHotkeyCount; index++)
-        {
-            var id = MonitorHotkeys.HotkeyId(index);
-            RegisterHotKey(_hwnd, id, MOD_ALT, (uint)(0x30 + id));
-        }
+        _hotkeys.Update(monitors.Select(m => m.Identity).ToArray(),
+            (id, digit) => RegisterHotKey(_hwnd, id, MOD_ALT | MOD_NOREPEAT, (uint)(0x30 + digit)),
+            id => UnregisterHotKey(_hwnd, id));
     }
 
-    private const int MaximumHotkeyCount = MonitorHotkeys.Maximum;
+    public int? GetMonitorHotkey(MonitorIdentity monitor) => _hotkeys.ShortcutFor(monitor);
 
     private IntPtr HandleMessage(IntPtr hWnd, uint msg, IntPtr wParam, IntPtr lParam)
     {
         if (msg == WM_HOTKEY)
         {
-            var monitorIndex = MonitorHotkeys.MonitorIndex(wParam.ToInt32());
-            if (monitorIndex is { } index)
-                MonitorHotkeyPressed?.Invoke(index);
+            if (_hotkeys.MonitorFor(wParam.ToInt32()) is { } monitor)
+                MonitorHotkeyPressed?.Invoke(monitor);
             return IntPtr.Zero;
         }
         if (msg == CallbackMessage)
@@ -108,7 +110,8 @@ internal sealed class TrayIcon : IDisposable
             Add(); // Explorer restarted
             return IntPtr.Zero;
         }
-        if (msg == WM_DISPLAYCHANGE)
+        if (msg == WM_DISPLAYCHANGE || (msg == WM_DEVICECHANGE &&
+            wParam.ToInt64() is DBT_DEVNODES_CHANGED or DBT_DEVICEARRIVAL or DBT_DEVICEREMOVECOMPLETE))
         {
             DisplayChanged?.Invoke();
             return IntPtr.Zero;
@@ -137,8 +140,9 @@ internal sealed class TrayIcon : IDisposable
 
     public void Dispose()
     {
-        for (var id = 1; id <= _registeredHotkeyCount; id++)
-            UnregisterHotKey(_hwnd, id);
+        _hotkeys.Clear(id => UnregisterHotKey(_hwnd, id));
+        if (_deviceNotification != IntPtr.Zero)
+            UnregisterDeviceNotification(_deviceNotification);
         var data = CreateData();
         Shell_NotifyIcon(NIM_DELETE, ref data);
         if (_icon != IntPtr.Zero) { DestroyIcon(_icon); _icon = IntPtr.Zero; }

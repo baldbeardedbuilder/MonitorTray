@@ -26,4 +26,53 @@ public class MonitorHotkeysTests
         Assert.AreEqual(0, MonitorHotkeys.HotkeyId(-1));
         Assert.AreEqual(0, MonitorHotkeys.HotkeyId(9));
     }
+
+    [TestMethod]
+    public void ShowsOnlyRegisteredShortcutsAndRetriesFailures()
+    {
+        var first = new MonitorIdentity(1, 0, 1, "first");
+        var second = new MonitorIdentity(1, 0, 2, "second");
+        var assignments = new MonitorHotkeyAssignments();
+        var ids = new Dictionary<int, int>();
+        assignments.Update([first, second], (id, digit) =>
+        {
+            ids[digit] = id;
+            return digit != 2;
+        }, _ => { });
+
+        Assert.AreEqual(1, assignments.ShortcutFor(first));
+        Assert.IsNull(assignments.ShortcutFor(second));
+        Assert.IsNull(assignments.MonitorFor(ids[2]));
+
+        assignments.Update([first, second], (id, digit) =>
+        {
+            ids[digit] = id;
+            return true;
+        }, _ => Assert.Fail("Unchanged registrations should be retained"));
+        Assert.AreEqual(2, assignments.ShortcutFor(second));
+        Assert.AreEqual(second, assignments.MonitorFor(ids[2]));
+    }
+
+    [TestMethod]
+    public void ReassignmentDoesNotResolveOldHotkeyMessagesToAnotherMonitor()
+    {
+        var first = new MonitorIdentity(1, 0, 1, "first");
+        var second = new MonitorIdentity(1, 0, 2, "second");
+        var assignments = new MonitorHotkeyAssignments();
+        var ids = new Dictionary<int, int>();
+        var removed = new List<int>();
+        bool Register(int id, int digit) { ids[digit] = id; return true; }
+        assignments.Update([first, second], Register, removed.Add);
+        var oldFirstId = ids[1];
+        var oldSecondId = ids[2];
+
+        assignments.Update([second], Register, removed.Add);
+
+        CollectionAssert.AreEquivalent(new[] { oldFirstId, oldSecondId }, removed);
+        Assert.IsNull(assignments.MonitorFor(oldFirstId));
+        Assert.IsNull(assignments.MonitorFor(oldSecondId));
+        Assert.AreEqual(second, assignments.MonitorFor(ids[1]));
+        Assert.AreEqual(1, assignments.ShortcutFor(second));
+        Assert.IsNull(assignments.ShortcutFor(first));
+    }
 }
