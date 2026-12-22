@@ -21,7 +21,7 @@ namespace MonitorTray;
 /// </summary>
 public partial class App : Application
 {
-    private Window? _window;
+    private MainWindow? _window;
     private TrayIcon? _tray;
     
     /// <summary>
