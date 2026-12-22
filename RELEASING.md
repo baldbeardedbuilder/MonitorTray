@@ -42,6 +42,16 @@ The package publisher in `Package.appxmanifest` has to match the signing certifi
 
 Monitor Tray is available in the [Microsoft Store](https://apps.microsoft.com/detail/9NZPK222KC34) (product ID `9NZPK222KC34`). The release workflow submits each tagged version automatically. It doesn't touch the Store listing metadata, so update descriptions and screenshots in Partner Center. WinGet isn't automated.
 
+### When the Store step fails
+
+`msstore publish` reports *"Could not retrieve your application. Please make sure you have the correct AppId."* for any Partner Center API failure, not just a bad product ID. `msstore reconfigure` only checks that the Entra app can get a token, so the credentials can look fine and still be rejected by Partner Center. The **Verify Partner Center access** step runs `msstore apps get --verbose` first so the real response shows up in the log. If it fails:
+
+- In Partner Center, open **Account settings > User management > Microsoft Entra applications** and make sure the app matching `AZURE_AD_APPLICATION_CLIENT_ID` is listed with the **Manager** role.
+- Make sure `AZURE_AD_TENANT_ID` is the tenant linked to that Partner Center account, not just the tenant used for signing.
+- Make sure the product ID in the `STORE_APP_ID` env var of the `store` job matches the app in Partner Center.
+
+Once Partner Center is fixed, re-run the failed `store` job. You don't need a new tag.
+
 ## Store packages
 
 The Store requires its own package identity (`BaldBeardedBuilder.MonitorTray`, publisher `CN=A8D6094E-...`) and re-signs the package, so Store packages are built unsigned with that identity. The workflow builds them for you. To build one locally:

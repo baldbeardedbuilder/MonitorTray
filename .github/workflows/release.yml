@@ -115,6 +115,8 @@ jobs:
   store:
     needs: [build-and-test, package]
     runs-on: windows-latest
+    env:
+      STORE_APP_ID: 9NZPK222KC34
 
     steps:
       - name: Checkout code
@@ -152,6 +154,21 @@ jobs:
           STORE_CLIENT_SECRET: ${{ secrets.AZURE_AD_APPLICATION_SECRET }}
         run: msstore reconfigure --tenantId $env:STORE_TENANT_ID --sellerId $env:STORE_SELLER_ID --clientId $env:STORE_CLIENT_ID --clientSecret $env:STORE_CLIENT_SECRET
 
+      # `msstore reconfigure` only proves the Entra app can get a token. `msstore publish`
+      # hides the Partner Center API error behind "make sure you have the correct AppId",
+      # so check access first and log the real response.
+      - name: Verify Partner Center access
+        shell: pwsh
+        run: |
+          msstore apps get $env:STORE_APP_ID --verbose
+          if ($LASTEXITCODE -ne 0) {
+            Write-Error ("Partner Center couldn't return app $env:STORE_APP_ID with these credentials. " +
+              "Check that the Entra app (AZURE_AD_APPLICATION_CLIENT_ID) is added under Partner Center > " +
+              "Account settings > User management > Microsoft Entra applications with the Manager role, " +
+              "and that AZURE_AD_TENANT_ID is the tenant linked to that Partner Center account.")
+            exit 1
+          }
+
       - name: Submit to Microsoft Store
         shell: pwsh
         run: |
@@ -161,5 +178,5 @@ jobs:
             exit 1
           }
 
-          msstore publish $bundle.FullName --appId 9NZPK222KC34 --replacePackages
+          msstore publish $bundle.FullName --appId $env:STORE_APP_ID --replacePackages --verbose
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
