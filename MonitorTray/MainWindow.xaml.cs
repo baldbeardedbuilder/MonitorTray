@@ -246,7 +246,7 @@ public sealed partial class MainWindow : Window
             Root.Opacity = 1;
             Root.IsHitTestVisible = true;
         }
-        if (!wasVisible) return; // a hotkey changed things while the flyout was closed; leave it closed
+        if (!wasVisible && !AppWindow.IsVisible) return; // a hotkey changed things while the flyout stayed closed
         Refresh();
         PositionNearTray();
         AppWindow.Show();
