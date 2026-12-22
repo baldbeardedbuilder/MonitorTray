@@ -50,6 +50,7 @@ public partial class App : Application
         _tray = new TrayIcon(System.IO.Path.Combine(AppContext.BaseDirectory, "Assets", "AppIcon.ico"), "Monitor Tray");
         _tray.Clicked += () => window.ToggleFlyout();
         _tray.DisplayChanged += () => window.RefreshIfVisible();
+        _tray.MonitorHotkeyPressed += index => _ = window.ToggleMonitorAsync(index);
         _tray.ExitRequested += () =>
         {
             _tray.Dispose();

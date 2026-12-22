@@ -22,6 +22,8 @@ Monitor Tray is available in the [Microsoft Store](https://apps.microsoft.com/de
 
 **Switch display modes in one tap.** PC screen only, Duplicate, Extend, or Second screen only. The mode you're in is highlighted, so you always know where you stand.
 
+**Toggle a monitor from the keyboard (or a Stream Deck).** Press Ctrl+Alt+Shift+1 to flip your first monitor, Ctrl+Alt+Shift+2 for the second, and so on up to 9. The numbers follow the order in the flyout, and hovering a monitor shows its shortcut. Point a Stream Deck Hotkey button at one of these and you've got a one press monitor switch, no plugin needed.
+
 **It won't leave you with a black screen.** Monitor Tray won't let you disable your last active display. *Ask me how I know that was worth building.*
 
 **Starts with Windows if you want it to.** Right click the tray icon and check "Start with Windows." Leave it unchecked if you'd rather launch it yourself.

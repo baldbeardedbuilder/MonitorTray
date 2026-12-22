@@ -57,6 +57,16 @@ public sealed partial class MainWindow : Window
             Refresh();
     }
 
+    public async Task ToggleMonitorAsync(int index)
+    {
+        if (_busy) return;
+        var monitors = DisplayManager.GetMonitors();
+        if (MonitorHotkeys.Toggle(monitors.Select(m => m.IsActive).ToList(), index) is not { } enable)
+            return;
+        var monitor = monitors[index];
+        await RunAsync(() => DisplayManager.SetMonitorEnabled(monitor, enable));
+    }
+
     private void HideFlyout()
     {
         if (!AppWindow.IsVisible) return;
@@ -104,8 +114,8 @@ public sealed partial class MainWindow : Window
             var activeCount = monitors.Count(m => m.IsActive);
 
             MonitorList.Children.Clear();
-            foreach (var m in monitors)
-                MonitorList.Children.Add(BuildMonitorRow(m, canDisable: !(m.IsActive && activeCount <= 1)));
+            for (var i = 0; i < monitors.Count; i++)
+                MonitorList.Children.Add(BuildMonitorRow(monitors[i], i, canDisable: !(monitors[i].IsActive && activeCount <= 1)));
 
             var topology = DisplayManager.GetTopology();
             Mark(PcOnlyButton, topology == DisplayTopology.PcScreenOnly);
@@ -122,7 +132,7 @@ public sealed partial class MainWindow : Window
     private static void Mark(Button button, bool current) =>
         button.Style = current ? (Style)Application.Current.Resources["AccentButtonStyle"] : null;
 
-    private UIElement BuildMonitorRow(MonitorInfo monitor, bool canDisable)
+    private UIElement BuildMonitorRow(MonitorInfo monitor, int index, bool canDisable)
     {
         var toggle = new ToggleSwitch
         {
@@ -191,7 +201,7 @@ public sealed partial class MainWindow : Window
         grid.Children.Add(text);
         grid.Children.Add(toggleHost);
 
-        return new Border
+        var row = new Border
         {
             Child = grid,
             CornerRadius = new CornerRadius(6),
@@ -199,6 +209,12 @@ public sealed partial class MainWindow : Window
             BorderBrush = (Brush)Application.Current.Resources["CardStrokeColorDefaultBrush"],
             BorderThickness = new Thickness(1),
         };
+        if (index < MonitorHotkeys.Count)
+        {
+            ToolTipService.SetToolTip(row, $"Toggle with {MonitorHotkeys.Label(index)}");
+            Microsoft.UI.Xaml.Automation.AutomationProperties.SetHelpText(toggle, $"Shortcut: {MonitorHotkeys.Label(index)}");
+        }
+        return row;
     }
 
     private async void OnTopologyClick(object sender, RoutedEventArgs e)
@@ -210,6 +226,7 @@ public sealed partial class MainWindow : Window
 
     private async Task RunAsync(Func<bool> action)
     {
+        var wasVisible = AppWindow.IsVisible;
         _busy = true;
         Root.Opacity = 0.5;
         Root.IsHitTestVisible = false;
@@ -229,6 +246,7 @@ public sealed partial class MainWindow : Window
             Root.Opacity = 1;
             Root.IsHitTestVisible = true;
         }
+        if (!wasVisible && !AppWindow.IsVisible) return; // a hotkey changed things while the flyout stayed closed
         Refresh();
         PositionNearTray();
         AppWindow.Show();

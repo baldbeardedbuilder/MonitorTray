@@ -20,6 +20,7 @@ internal sealed class TrayIcon : IDisposable
     public event Action? DisplayChanged;
     public event Action? ExitRequested;
     public event Action? StartupToggleRequested;
+    public event Action<int>? MonitorHotkeyPressed;
 
     public bool StartupAvailable { get; set; }
     public bool StartupEnabled { get; set; }
@@ -43,6 +44,10 @@ internal sealed class TrayIcon : IDisposable
         var size = GetSystemMetrics(49); // SM_CXSMICON
         _icon = LoadImage(IntPtr.Zero, iconPath, 1, size, size, 0x10); // IMAGE_ICON, LR_LOADFROMFILE
         Add();
+
+        for (var i = 0; i < MonitorHotkeys.Count; i++)
+            if (!RegisterHotKey(_hwnd, i + 1, MonitorHotkeys.Modifiers, MonitorHotkeys.VirtualKey(i)))
+                App.Log($"Could not register {MonitorHotkeys.Label(i)}; another app may already be using it");
     }
 
     private NOTIFYICONDATA CreateData() => new()
@@ -84,6 +89,13 @@ internal sealed class TrayIcon : IDisposable
             Add(); // Explorer restarted
             return IntPtr.Zero;
         }
+        if (msg == WM_HOTKEY)
+        {
+            var index = (int)wParam.ToInt64() - 1;
+            if (index >= 0 && index < MonitorHotkeys.Count)
+                MonitorHotkeyPressed?.Invoke(index);
+            return IntPtr.Zero;
+        }
         if (msg == WM_DISPLAYCHANGE)
         {
             DisplayChanged?.Invoke();
@@ -113,6 +125,8 @@ internal sealed class TrayIcon : IDisposable
 
     public void Dispose()
     {
+        for (var i = 0; i < MonitorHotkeys.Count; i++)
+            UnregisterHotKey(_hwnd, i + 1);
         var data = CreateData();
         Shell_NotifyIcon(NIM_DELETE, ref data);
         if (_icon != IntPtr.Zero) { DestroyIcon(_icon); _icon = IntPtr.Zero; }
