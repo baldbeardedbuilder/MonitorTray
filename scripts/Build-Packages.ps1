@@ -1,6 +1,7 @@
 <#
 .SYNOPSIS
   Builds unsigned x64 and ARM64 MSIX packages from the current source.
+  With -Store, builds a single x64 + ARM64 .msixbundle for Store submission.
 
 .DESCRIPTION
   Temporarily rewrites Package.appxmanifest (version and, with -Store, the
@@ -42,10 +43,18 @@ try {
   }
   $manifest.Save($manifestPath)
 
-  foreach ($arch in 'x64', 'arm64') {
-    $out = Join-Path $OutputDir "MonitorTray_${Version}_$arch.msix"
-    winapp package $project -c Release --arch $arch --no-sign --output $out
-    if ($LASTEXITCODE -ne 0) { throw "winapp package failed for $arch" }
+  if ($Store) {
+    # The Store takes a single upload, so bundle both architectures together.
+    $out = Join-Path $OutputDir "MonitorTray_${Version}_x64_arm64.msixbundle"
+    winapp package $project -c Release --arch x64 --arch arm64 --no-sign --output $out
+    if ($LASTEXITCODE -ne 0) { throw 'winapp package failed for the Store bundle' }
+  }
+  else {
+    foreach ($arch in 'x64', 'arm64') {
+      $out = Join-Path $OutputDir "MonitorTray_${Version}_$arch.msix"
+      winapp package $project -c Release --arch $arch --no-sign --output $out
+      if ($LASTEXITCODE -ne 0) { throw "winapp package failed for $arch" }
+    }
   }
 }
 finally {

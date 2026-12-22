@@ -111,3 +111,55 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: gh release create "${{ github.ref_name }}" (Get-ChildItem packages -Filter *.msix).FullName --generate-notes --title "${{ github.ref_name }}"
+
+  store:
+    needs: [build-and-test, package]
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup .NET 10 SDK
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 10.x
+
+      - name: Setup WinApp CLI
+        uses: microsoft/setup-WinAppCli@9288bd0729bd3f71e2ed1b9eb247dc91470b824e # v0.3.0
+
+      # The Store re-signs the package, so it's uploaded unsigned with the Store identity.
+      - name: Package Store bundle (x64 + ARM64)
+        shell: pwsh
+        run: ./scripts/Build-Packages.ps1 -Version "${{ needs.build-and-test.outputs.version }}" -Store -OutputDir "${{ github.workspace }}/store-packages"
+
+      - name: Upload Store artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: store-package
+          path: store-packages/*.msixbundle
+          retention-days: 7
+
+      - name: Setup Microsoft Store Developer CLI
+        uses: microsoft/microsoft-store-apppublisher@cc9910a8d59f2eb55cbb83df0a3800cf3b5300e0 # v1.4
+
+      - name: Configure Store credentials
+        shell: pwsh
+        env:
+          STORE_TENANT_ID: ${{ secrets.AZURE_AD_TENANT_ID }}
+          STORE_SELLER_ID: ${{ secrets.SELLER_ID }}
+          STORE_CLIENT_ID: ${{ secrets.AZURE_AD_APPLICATION_CLIENT_ID }}
+          STORE_CLIENT_SECRET: ${{ secrets.AZURE_AD_APPLICATION_SECRET }}
+        run: msstore reconfigure --tenantId $env:STORE_TENANT_ID --sellerId $env:STORE_SELLER_ID --clientId $env:STORE_CLIENT_ID --clientSecret $env:STORE_CLIENT_SECRET
+
+      - name: Submit to Microsoft Store
+        shell: pwsh
+        run: |
+          $bundle = Get-ChildItem store-packages -Filter *.msixbundle | Select-Object -First 1
+          if (-not $bundle) {
+            Write-Error "No Store bundle found!"
+            exit 1
+          }
+
+          msstore publish $bundle.FullName --appId 9NZPK222KC34 --replacePackages
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
