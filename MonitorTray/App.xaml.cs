@@ -49,14 +49,40 @@ public partial class App : Application
 
         _tray = new TrayIcon(System.IO.Path.Combine(AppContext.BaseDirectory, "Assets", "AppIcon.ico"), "Monitor Tray");
         _tray.Clicked += () => window.ToggleFlyout();
-        _tray.DisplayChanged += () => window.RefreshIfVisible();
+        _tray.DisplayChanged += () =>
+        {
+            RefreshMonitorHotkeys();
+            window.RefreshIfVisible();
+        };
+        _tray.MonitorHotkeyPressed += index => _ = ToggleMonitorAsync(index);
         _tray.ExitRequested += () =>
         {
             _tray.Dispose();
             Exit();
         };
         _tray.StartupToggleRequested += () => _ = ToggleStartupAsync();
+        RefreshMonitorHotkeys();
         _ = RefreshStartupStateAsync();
+    }
+
+    private void RefreshMonitorHotkeys() =>
+        _tray?.RegisterMonitorHotkeys(DisplayManager.GetMonitors().Count);
+
+    private async Task ToggleMonitorAsync(int monitorIndex)
+    {
+        await Task.Run(() =>
+        {
+            var monitors = DisplayManager.GetMonitors();
+            if (monitorIndex >= 0 && monitorIndex < monitors.Count)
+            {
+                var monitor = monitors[monitorIndex];
+                if (!DisplayManager.SetMonitorEnabled(monitor, !monitor.IsActive))
+                    Log("Display change was rejected by Windows");
+            }
+        });
+        await Task.Delay(500);
+        RefreshMonitorHotkeys();
+        _window?.RefreshIfVisible();
     }
 
     private const string StartupTaskId = "MonitorTrayStartup";

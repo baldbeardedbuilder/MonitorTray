@@ -1,0 +1,19 @@
+namespace MonitorTray;
+
+internal static class MonitorHotkeys
+{
+    public const int Maximum = 9;
+
+    public static int Count(int monitorCount) =>
+        Math.Clamp(monitorCount, 0, Maximum);
+
+    public static int? MonitorIndex(int hotkeyId)
+    {
+        if (hotkeyId < 1 || hotkeyId > Maximum)
+            return null;
+        return hotkeyId - 1;
+    }
+
+    public static int HotkeyId(int monitorIndex) =>
+        monitorIndex >= 0 && monitorIndex < Maximum ? monitorIndex + 1 : 0;
+}

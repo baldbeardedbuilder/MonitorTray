@@ -16,6 +16,8 @@ Monitor Tray is available in the [Microsoft Store](https://apps.microsoft.com/de
 
 **Turn any monitor on or off.** Each monitor gets its own toggle. Flip it, and that display goes away. Flip it again, and it's back.
 
+**Use a keyboard shortcut.** Monitors are assigned Alt+1, Alt+2, and so on, up to Alt+9. Pressing the shortcut for a monitor toggles that monitor on or off.
+
 **Your layout comes back the way you left it.** This is the part I care about most. When you re-enable a monitor, Monitor Tray puts it back where it was, with the same position, resolution, refresh rate, and scale. You don't have to drag displays around in Settings to fix the arrangement afterward.
 
 **It remembers across restarts.** Quit the app, reboot, come back tomorrow. Monitor Tray still knows how that monitor was set up.

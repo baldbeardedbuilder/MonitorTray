@@ -15,11 +15,13 @@ internal sealed class TrayIcon : IDisposable
     private readonly string _tooltip;
     private readonly IntPtr _hwnd;
     private IntPtr _icon;
+    private int _registeredHotkeyCount;
 
     public event Action? Clicked;
     public event Action? DisplayChanged;
     public event Action? ExitRequested;
     public event Action? StartupToggleRequested;
+    public event Action<int>? MonitorHotkeyPressed;
 
     public bool StartupAvailable { get; set; }
     public bool StartupEnabled { get; set; }
@@ -64,8 +66,30 @@ internal sealed class TrayIcon : IDisposable
         Shell_NotifyIcon(NIM_ADD, ref data);
     }
 
+    public void RegisterMonitorHotkeys(int monitorCount)
+    {
+        for (var id = 1; id <= MaximumHotkeyCount; id++)
+            UnregisterHotKey(_hwnd, id);
+
+        _registeredHotkeyCount = MonitorHotkeys.Count(monitorCount);
+        for (var index = 0; index < _registeredHotkeyCount; index++)
+        {
+            var id = MonitorHotkeys.HotkeyId(index);
+            RegisterHotKey(_hwnd, id, MOD_ALT, (uint)(0x30 + id));
+        }
+    }
+
+    private const int MaximumHotkeyCount = MonitorHotkeys.Maximum;
+
     private IntPtr HandleMessage(IntPtr hWnd, uint msg, IntPtr wParam, IntPtr lParam)
     {
+        if (msg == WM_HOTKEY)
+        {
+            var monitorIndex = MonitorHotkeys.MonitorIndex(wParam.ToInt32());
+            if (monitorIndex is { } index)
+                MonitorHotkeyPressed?.Invoke(index);
+            return IntPtr.Zero;
+        }
         if (msg == CallbackMessage)
         {
             switch ((uint)(lParam.ToInt64() & 0xFFFF))
@@ -113,6 +137,8 @@ internal sealed class TrayIcon : IDisposable
 
     public void Dispose()
     {
+        for (var id = 1; id <= _registeredHotkeyCount; id++)
+            UnregisterHotKey(_hwnd, id);
         var data = CreateData();
         Shell_NotifyIcon(NIM_DELETE, ref data);
         if (_icon != IntPtr.Zero) { DestroyIcon(_icon); _icon = IntPtr.Zero; }

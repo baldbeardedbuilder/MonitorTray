@@ -104,8 +104,12 @@ public sealed partial class MainWindow : Window
             var activeCount = monitors.Count(m => m.IsActive);
 
             MonitorList.Children.Clear();
-            foreach (var m in monitors)
-                MonitorList.Children.Add(BuildMonitorRow(m, canDisable: !(m.IsActive && activeCount <= 1)));
+            for (var index = 0; index < monitors.Count; index++)
+            {
+                var m = monitors[index];
+                MonitorList.Children.Add(BuildMonitorRow(m, canDisable: !(m.IsActive && activeCount <= 1),
+                    hotkeyIndex: index));
+            }
 
             var topology = DisplayManager.GetTopology();
             Mark(PcOnlyButton, topology == DisplayTopology.PcScreenOnly);
@@ -122,7 +126,7 @@ public sealed partial class MainWindow : Window
     private static void Mark(Button button, bool current) =>
         button.Style = current ? (Style)Application.Current.Resources["AccentButtonStyle"] : null;
 
-    private UIElement BuildMonitorRow(MonitorInfo monitor, bool canDisable)
+    private UIElement BuildMonitorRow(MonitorInfo monitor, bool canDisable, int hotkeyIndex)
     {
         var toggle = new ToggleSwitch
         {
@@ -169,7 +173,9 @@ public sealed partial class MainWindow : Window
         text.Children.Add(new TextBlock { Text = monitor.Name, TextTrimming = TextTrimming.CharacterEllipsis });
         text.Children.Add(new TextBlock
         {
-            Text = monitor.Detail,
+            Text = hotkeyIndex < MonitorHotkeys.Maximum
+                ? $"{monitor.Detail} · Alt+{hotkeyIndex + 1}"
+                : monitor.Detail,
             Style = (Style)Application.Current.Resources["CaptionTextBlockStyle"],
             Foreground = (Brush)Application.Current.Resources["TextFillColorSecondaryBrush"],
         });
