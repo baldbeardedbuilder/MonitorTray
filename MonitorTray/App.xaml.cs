@@ -44,6 +44,13 @@ public partial class App : Application
     /// <param name="args">Details about the launch request and process.</param>
     protected override void OnLaunched(Microsoft.UI.Xaml.LaunchActivatedEventArgs args)
     {
+        // Only one tray icon should ever exist; a second launch just exits.
+        if (!Microsoft.Windows.AppLifecycle.AppInstance.FindOrRegisterForKey("MonitorTray").IsCurrent)
+        {
+            Exit();
+            return;
+        }
+
         var window = new MainWindow();
         _window = window;
 
