@@ -18,4 +18,10 @@ internal static class MonitorHotkeys
 
     public static int HotkeyId(int monitorIndex) =>
         monitorIndex >= 0 && monitorIndex < Maximum ? monitorIndex + 1 : 0;
+
+    public static MonitorIdentity?[] EligibleMonitors(IReadOnlyList<(MonitorIdentity Identity, bool IsActive)> monitors)
+    {
+        var activeCount = monitors.Count(m => m.IsActive);
+        return monitors.Select(m => m.IsActive && activeCount <= 1 ? (MonitorIdentity?)null : m.Identity).ToArray();
+    }
 }

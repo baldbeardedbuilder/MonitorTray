@@ -23,6 +23,10 @@ public partial class App : Application
 {
     private MainWindow? _window;
     private TrayIcon? _tray;
+    private DisplaySnapshot? _snapshot;
+    private int _refreshVersion;
+    private bool _refreshRunning;
+    private bool _exiting;
     internal static DisplayOperations DisplayOperations { get; } = new();
     
     /// <summary>
@@ -50,47 +54,92 @@ public partial class App : Application
 
         _tray = new TrayIcon(System.IO.Path.Combine(AppContext.BaseDirectory, "Assets", "AppIcon.ico"), "Monitor Tray");
         _tray.Clicked += () => window.ToggleFlyout();
-        _tray.DisplayChanged += () =>
-        {
-            RefreshMonitorHotkeys();
-            window.RefreshIfVisible();
-        };
+        _tray.DisplayChanged += RequestDisplayRefresh;
         _tray.MonitorHotkeyPressed += monitor => _ = ToggleMonitorAsync(monitor);
         _tray.ExitRequested += () =>
         {
+            _exiting = true;
             _tray.Dispose();
             Exit();
         };
         _tray.StartupToggleRequested += () => _ = ToggleStartupAsync();
-        RefreshMonitorHotkeys();
+        RequestDisplayRefresh();
         _ = RefreshStartupStateAsync();
     }
 
-    private void RefreshMonitorHotkeys() =>
-        _tray?.RegisterMonitorHotkeys(DisplayManager.GetMonitors());
+    internal DisplaySnapshot? Snapshot => _snapshot;
+
+    internal void RequestDisplayRefresh()
+    {
+        _refreshVersion++;
+        if (!_refreshRunning)
+            _ = RefreshDisplaysAsync();
+    }
+
+    private async Task RefreshDisplaysAsync()
+    {
+        _refreshRunning = true;
+        try
+        {
+            while (!_exiting)
+            {
+                var version = _refreshVersion;
+                await Task.Delay(100);
+                if (version != _refreshVersion) continue;
+
+                DisplaySnapshot? snapshot;
+                try
+                {
+                    snapshot = await Task.Run(DisplayManager.GetSnapshot);
+                }
+                catch (Exception ex)
+                {
+                    Log($"Display enumeration failed: {ex}");
+                    snapshot = null;
+                }
+                if (_exiting) return;
+                if (version != _refreshVersion) continue;
+                if (snapshot is null)
+                {
+                    await Task.Delay(1000);
+                    continue;
+                }
+
+                _snapshot = snapshot;
+                _tray?.RegisterMonitorHotkeys(snapshot.Monitors);
+                _window?.RefreshIfVisible(snapshot);
+                return;
+            }
+        }
+        finally
+        {
+            _refreshRunning = false;
+        }
+    }
 
     internal int? GetMonitorHotkey(MonitorIdentity monitor) => _tray?.GetMonitorHotkey(monitor);
 
-    internal static bool SetMonitorEnabled(MonitorIdentity identity, bool? enabled)
+    internal static bool SetMonitorEnabled(MonitorIdentity identity, bool? enabled, bool allowTopologyFallback = true)
     {
-        var monitor = DisplayManager.GetMonitors().FirstOrDefault(m => m.Identity == identity);
+        var snapshot = DisplayManager.GetSnapshot();
+        if (snapshot is null) return false;
+        var monitor = snapshot.Monitors.FirstOrDefault(m => m.Identity == identity);
         return monitor is null || (enabled is { } value && monitor.IsActive == value) ||
-            DisplayManager.SetMonitorEnabled(monitor, enabled ?? !monitor.IsActive);
+            DisplayManager.SetMonitorEnabled(monitor, enabled ?? !monitor.IsActive, allowTopologyFallback);
     }
 
     private async Task ToggleMonitorAsync(MonitorIdentity monitor)
     {
         try
         {
-            if (!await DisplayOperations.RunAsync(() => SetMonitorEnabled(monitor, null)))
+            if (!await DisplayOperations.RunAsync(() => SetMonitorEnabled(monitor, null, allowTopologyFallback: false)))
                 Log("Display change was rejected by Windows");
         }
         catch (Exception ex)
         {
             Log($"Display change failed: {ex}");
         }
-        RefreshMonitorHotkeys();
-        _window?.RefreshIfVisible();
+        RequestDisplayRefresh();
     }
 
     private const string StartupTaskId = "MonitorTrayStartup";

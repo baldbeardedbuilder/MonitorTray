@@ -75,4 +75,43 @@ public class MonitorHotkeysTests
         Assert.AreEqual(1, assignments.ShortcutFor(second));
         Assert.IsNull(assignments.ShortcutFor(first));
     }
+
+    [TestMethod]
+    public void IneligibleMonitorLeavesItsDigitFreeWithoutRenumbering()
+    {
+        var first = new MonitorIdentity(1, 0, 1, "first");
+        var second = new MonitorIdentity(1, 0, 2, "second");
+        var assignments = new MonitorHotkeyAssignments();
+        var ids = new Dictionary<int, int>();
+        var removed = new List<int>();
+        bool Register(int id, int digit) { ids[digit] = id; return true; }
+
+        assignments.Update([first, second], Register, removed.Add);
+        var oldFirstId = ids[1];
+        var secondId = ids[2];
+        assignments.Update([null, second], Register, removed.Add);
+
+        CollectionAssert.AreEqual(new[] { oldFirstId }, removed);
+        Assert.IsNull(assignments.ShortcutFor(first));
+        Assert.IsNull(assignments.MonitorFor(oldFirstId));
+        Assert.AreEqual(2, assignments.ShortcutFor(second));
+        Assert.AreEqual(second, assignments.MonitorFor(secondId));
+
+        assignments.Update([first, second], Register, removed.Add);
+        Assert.AreEqual(1, assignments.ShortcutFor(first));
+        Assert.AreEqual(secondId, ids[2]);
+    }
+
+    [TestMethod]
+    public void OnlyTheSoleActiveMonitorIsIneligible()
+    {
+        var first = new MonitorIdentity(1, 0, 1, "first");
+        var second = new MonitorIdentity(1, 0, 2, "second");
+        CollectionAssert.AreEqual(new MonitorIdentity?[] { null, second },
+            MonitorHotkeys.EligibleMonitors([(first, true), (second, false)]));
+        CollectionAssert.AreEqual(new MonitorIdentity?[] { first, second },
+            MonitorHotkeys.EligibleMonitors([(first, true), (second, true)]));
+        CollectionAssert.AreEqual(new MonitorIdentity?[] { first, null },
+            MonitorHotkeys.EligibleMonitors([(first, false), (second, true)]));
+    }
 }

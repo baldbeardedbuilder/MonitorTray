@@ -17,9 +17,11 @@ public sealed record MonitorInfo(
     internal MonitorIdentity Identity => new(AdapterLow, AdapterHigh, TargetId, DevicePath);
 }
 
+internal sealed record DisplaySnapshot(List<MonitorInfo> Monitors, DisplayTopology Topology);
+
 internal static class DisplayManager
 {
-    private static (PathInfo[] Paths, ModeInfo[] Modes) Query(uint flags)
+    private static (PathInfo[] Paths, ModeInfo[] Modes)? Query(uint flags)
     {
         for (var attempt = 0; attempt < 3; attempt++)
         {
@@ -37,7 +39,7 @@ internal static class DisplayManager
             if (rc != 122) // ERROR_INSUFFICIENT_BUFFER: retry
                 break;
         }
-        return ([], []);
+        return null;
     }
 
     private static bool SameTarget(in PathInfo p, uint low, int high, uint id) =>
@@ -59,10 +61,13 @@ internal static class DisplayManager
             : ("", "");
     }
 
-    public static List<MonitorInfo> GetMonitors()
+    public static DisplaySnapshot? GetSnapshot()
     {
-        var (all, _) = Query(QDC_ALL_PATHS);
-        var (active, activeModes) = Query(QDC_ONLY_ACTIVE_PATHS);
+        if (Query(QDC_ALL_PATHS) is not { } allResult ||
+            Query(QDC_ONLY_ACTIVE_PATHS) is not { } activeResult)
+            return null;
+        var (all, _) = allResult;
+        var (active, activeModes) = activeResult;
         var result = new List<MonitorInfo>();
         var seen = new HashSet<(uint, int, uint)>();
         var unnamed = 0;
@@ -106,13 +111,7 @@ internal static class DisplayManager
                 t.AdapterId.LowPart, t.AdapterId.HighPart, t.Id, devicePath));
         }
 
-        return result;
-    }
-
-    public static DisplayTopology GetTopology()
-    {
-        var (active, _) = Query(QDC_ONLY_ACTIVE_PATHS);
-        return TopologyDetector.Detect(active);
+        return new DisplaySnapshot(result, TopologyDetector.Detect(active));
     }
 
     public static bool SetTopology(DisplayTopology topology)
@@ -162,12 +161,14 @@ internal static class DisplayManager
         }
     }
 
-    public static bool SetMonitorEnabled(MonitorInfo monitor, bool enable)
+    public static bool SetMonitorEnabled(MonitorInfo monitor, bool enable, bool allowTopologyFallback = true)
     {
         var key = (monitor.AdapterLow, monitor.AdapterHigh, monitor.TargetId);
         var saveKey = string.IsNullOrEmpty(monitor.DevicePath)
             ? $"{key.AdapterLow}:{key.AdapterHigh}:{key.TargetId}" : monitor.DevicePath;
-        var (active, modes) = Query(QDC_ONLY_ACTIVE_PATHS);
+        if (Query(QDC_ONLY_ACTIVE_PATHS) is not { } activeResult)
+            return false;
+        var (active, modes) = activeResult;
         var paths = new List<PathInfo>();
         var newModes = new List<ModeInfo>();
         var remap = new Dictionary<uint, uint>();
@@ -216,7 +217,9 @@ internal static class DisplayManager
             return Apply(paths, newModes);
         }
 
-        var (all, _) = Query(QDC_ALL_PATHS);
+        if (Query(QDC_ALL_PATHS) is not { } allResult)
+            return false;
+        var (all, _) = allResult;
         var candidates = all.Where(p => p.TargetInfo.TargetAvailable != 0 && SameTarget(p, key.Item1, key.Item2, key.Item3)).ToList();
         if (candidates.Count == 0) return false;
 
@@ -264,7 +267,7 @@ internal static class DisplayManager
         auto.SourceInfo.ModeInfoIdx = MODE_IDX_INVALID;
         auto.TargetInfo.ModeInfoIdx = MODE_IDX_INVALID;
         var autoPaths = new List<PathInfo>(paths) { auto };
-        return Apply(autoPaths, newModes) || SetTopology(DisplayTopology.Extend);
+        return Apply(autoPaths, newModes) || (allowTopologyFallback && SetTopology(DisplayTopology.Extend));
     }
 
     private static bool Apply(List<PathInfo> paths, List<ModeInfo> modes)

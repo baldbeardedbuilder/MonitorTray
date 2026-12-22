@@ -51,10 +51,13 @@ public sealed partial class MainWindow : Window
         ShowFlyout();
     }
 
-    public void RefreshIfVisible()
+    internal void RefreshIfVisible(DisplaySnapshot snapshot)
     {
         if (AppWindow.IsVisible && !_busy)
-            Refresh();
+        {
+            Refresh(snapshot);
+            PositionNearTray();
+        }
     }
 
     private void HideFlyout()
@@ -67,7 +70,10 @@ public sealed partial class MainWindow : Window
     private void ShowFlyout()
     {
         Native.GetCursorPos(out _anchor); // the tray icon click
-        Refresh();
+        var app = (App)Application.Current;
+        if (app.Snapshot is { } snapshot)
+            Refresh(snapshot);
+        app.RequestDisplayRefresh();
         PositionNearTray();
         AppWindow.Show();
         Activate();
@@ -95,12 +101,12 @@ public sealed partial class MainWindow : Window
         AppWindow.Move(new Windows.Graphics.PointInt32(x, y));
     }
 
-    private void Refresh()
+    private void Refresh(DisplaySnapshot snapshot)
     {
         _refreshing = true;
         try
         {
-            var monitors = DisplayManager.GetMonitors();
+            var monitors = snapshot.Monitors;
             var activeCount = monitors.Count(m => m.IsActive);
 
             MonitorList.Children.Clear();
@@ -111,7 +117,7 @@ public sealed partial class MainWindow : Window
                     hotkey: ((App)Application.Current).GetMonitorHotkey(m.Identity)));
             }
 
-            var topology = DisplayManager.GetTopology();
+            var topology = snapshot.Topology;
             Mark(PcOnlyButton, topology == DisplayTopology.PcScreenOnly);
             Mark(DuplicateButton, topology == DisplayTopology.Duplicate);
             Mark(ExtendButton, topology == DisplayTopology.Extend);
@@ -178,6 +184,7 @@ public sealed partial class MainWindow : Window
                 : monitor.Detail,
             Style = (Style)Application.Current.Resources["CaptionTextBlockStyle"],
             Foreground = (Brush)Application.Current.Resources["TextFillColorSecondaryBrush"],
+            TextWrapping = TextWrapping.Wrap,
         });
 
         var icon = new FontIcon
@@ -234,7 +241,7 @@ public sealed partial class MainWindow : Window
             Root.Opacity = 1;
             Root.IsHitTestVisible = true;
         }
-        Refresh();
+        ((App)Application.Current).RequestDisplayRefresh();
         PositionNearTray();
         AppWindow.Show();
         Activate();

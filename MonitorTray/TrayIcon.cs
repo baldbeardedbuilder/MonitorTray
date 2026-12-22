@@ -9,6 +9,7 @@ internal sealed class TrayIcon : IDisposable
     private const uint MenuExit = 1;
     private const uint MenuStartup = 2;
     private const string ClassName = "MonitorTrayMessageWindow";
+    private static readonly Guid MonitorInterface = new("e6f07b5f-ee97-4a90-b076-33f57bf4eaa7");
 
     private readonly WndProc _wndProc; // keep a reference so the delegate isn't collected
     private readonly uint _taskbarCreated;
@@ -47,7 +48,7 @@ internal sealed class TrayIcon : IDisposable
         {
             Size = (uint)Marshal.SizeOf<DEV_BROADCAST_DEVICEINTERFACE>(),
             DeviceType = DBT_DEVTYP_DEVICEINTERFACE,
-            ClassGuid = new Guid("e6f07b5f-ee97-4a90-b076-33f57bf4eaa7"),
+            ClassGuid = MonitorInterface,
         };
         _deviceNotification = RegisterDeviceNotification(_hwnd, ref filter, 0);
 
@@ -77,7 +78,7 @@ internal sealed class TrayIcon : IDisposable
 
     public void RegisterMonitorHotkeys(IReadOnlyList<MonitorInfo> monitors)
     {
-        _hotkeys.Update(monitors.Select(m => m.Identity).ToArray(),
+        _hotkeys.Update(MonitorHotkeys.EligibleMonitors(monitors.Select(m => (m.Identity, m.IsActive)).ToArray()),
             (id, digit) => RegisterHotKey(_hwnd, id, MOD_ALT | MOD_NOREPEAT, (uint)(0x30 + digit)),
             id => UnregisterHotKey(_hwnd, id));
     }
@@ -111,13 +112,18 @@ internal sealed class TrayIcon : IDisposable
             return IntPtr.Zero;
         }
         if (msg == WM_DISPLAYCHANGE || (msg == WM_DEVICECHANGE &&
-            wParam.ToInt64() is DBT_DEVNODES_CHANGED or DBT_DEVICEARRIVAL or DBT_DEVICEREMOVECOMPLETE))
+            (wParam.ToInt64() is DBT_DEVICEARRIVAL or DBT_DEVICEREMOVECOMPLETE) && IsMonitorNotification(lParam)))
         {
             DisplayChanged?.Invoke();
             return IntPtr.Zero;
         }
         return DefWindowProc(hWnd, msg, wParam, lParam);
     }
+
+    private static bool IsMonitorNotification(IntPtr data) =>
+        data != IntPtr.Zero && Marshal.ReadInt32(data) >= 28 &&
+        (uint)Marshal.ReadInt32(data, 4) == DBT_DEVTYP_DEVICEINTERFACE &&
+        Marshal.PtrToStructure<Guid>(IntPtr.Add(data, 12)) == MonitorInterface;
 
     private void ShowContextMenu()
     {

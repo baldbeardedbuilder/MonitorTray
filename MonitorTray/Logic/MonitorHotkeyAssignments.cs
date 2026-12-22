@@ -5,7 +5,7 @@ internal sealed class MonitorHotkeyAssignments
     private readonly (int Id, MonitorIdentity Monitor)?[] _hotkeys = new (int, MonitorIdentity)?[MonitorHotkeys.Maximum];
     private int _nextId = 1;
 
-    public void Update(IReadOnlyList<MonitorIdentity> monitors, Func<int, int, bool> register, Action<int> unregister)
+    public void Update(IReadOnlyList<MonitorIdentity?> monitors, Func<int, int, bool> register, Action<int> unregister)
     {
         var count = MonitorHotkeys.Count(monitors.Count);
         for (var index = 0; index < _hotkeys.Length; index++)
@@ -20,10 +20,10 @@ internal sealed class MonitorHotkeyAssignments
 
         for (var index = 0; index < count; index++)
         {
-            if (_hotkeys[index] is not null) continue;
+            if (_hotkeys[index] is not null || monitors[index] is not { } monitor) continue;
             var id = NextId();
             if (register(id, index + 1))
-                _hotkeys[index] = (id, monitors[index]);
+                _hotkeys[index] = (id, monitor);
         }
     }
 
