@@ -7,16 +7,24 @@
   <meta name="description" content="Monitor Tray is a small Windows tray app. Turn any monitor on or off, switch display modes, and get your layout back exactly how you left it.">
   <meta property="og:title" content="Monitor Tray">
   <meta property="og:description" content="Turn any monitor on or off from your system tray, and get your layout back exactly how you left it.">
-  <meta property="og:image" content="https://baldbeardedbuilder.github.io/MonitorTray/logo.png">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://monitortray.baldbeardedbuilder.com/">
+  <meta property="og:image" content="https://monitortray.baldbeardedbuilder.com/social-card.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Monitor Tray for Windows. Your monitors. Your call. The tray flyout shows two active monitors and a disabled TV.">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/svg+xml" href="logo.svg">
   <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body id="top">
   <a class="skip-link" href="#main">Skip to content</a>
   <div class="wrap">
     <nav aria-label="Main navigation">
       <a class="brand" href="#top"><img src="logo.svg" alt="">Monitor Tray</a>
       <ul>
+        <li><a href="#features">Features</a></li>
         <li><a href="#install">Install</a></li>
         <li><a href="#use">Use it</a></li>
         <li><a href="#faq">FAQ</a></li>
@@ -24,11 +32,12 @@
       </ul>
     </nav>
 
-    <header class="hero" id="top">
+    <main id="main" tabindex="-1">
+    <header class="hero">
       <div class="hero-copy">
-        <p class="eyebrow">A little more control for Windows</p>
-        <h1>Your monitors.<br>Your call.</h1>
-        <p>You've got a few monitors. Sometimes you want one of them to go dark. Monitor Tray puts that one click away, right in your system tray.</p>
+        <p class="eyebrow platform">Windows tray utility</p>
+        <h1>Your monitors. <span>Your call.</span></h1>
+        <p class="hero-description">Turn a monitor off without digging through Settings. Turn it back on and pick up right where you left it.</p>
         <div class="hero-actions">
           <a class="button" href="#install">Get Monitor Tray <span aria-hidden="true">→</span></a>
           <a class="button secondary" href="https://github.com/baldbeardedbuilder/MonitorTray/releases/latest">Latest release</a>
@@ -37,24 +46,26 @@
       </div>
       <figure class="hero-art">
         <div class="display-scene">
-          <div class="scene-secondary" aria-hidden="true"><div class="monitor-screen"></div></div>
-          <div class="scene-tv" aria-hidden="true"><div class="tv-screen"></div></div>
-          <div class="monitor-frame">
-            <div class="monitor-screen">
-              <img src="monitor-tray-screenshot.png" width="362" height="445" alt="Monitor Tray flyout showing two enabled monitors and a disabled TV">
-            </div>
+          <div class="scene-display scene-primary" aria-hidden="true">
+            <span>01</span><small>Primary</small>
           </div>
+          <div class="scene-display scene-secondary" aria-hidden="true">
+            <span>02</span><small>Extended</small>
+          </div>
+          <div class="scene-display scene-off" aria-hidden="true">
+            <span>03</span><small>Off</small>
+          </div>
+          <img src="monitor-tray-screenshot.png" width="362" height="445" alt="Monitor Tray flyout showing two enabled monitors and a disabled TV">
         </div>
-        <figcaption>Monitor Tray, right from your system tray</figcaption>
+        <figcaption><span class="scene-dot" aria-hidden="true"></span> The Monitor Tray flyout <span class="figure-label">Windows 10 / 11</span></figcaption>
       </figure>
     </header>
 
-    <main id="main">
     <section id="features">
-      <p class="eyebrow">A little app that does its job</p>
+      <p class="eyebrow">01 / Features</p>
       <h2>What it does</h2>
       <p class="lede">Click the tray icon and a small flyout opens right over it with every monitor you have plugged in.</p>
-      <div class="grid">
+      <div class="grid feature-grid">
         <div class="card">
           <h3>On and off, per monitor</h3>
           <p>Each monitor gets its own toggle. Flip it off and that display goes away. Flip it on and it's back.</p>
@@ -87,20 +98,21 @@
     </section>
 
     <section id="install">
-      <p class="eyebrow">Get started</p>
-      <h2>Install</h2>
-      <p class="lede">Monitor Tray needs Windows 10 (version 1809) or newer, on x64 or ARM64.</p>
-
-      <div class="grid stack">
+      <div class="section-heading">
+        <p class="eyebrow">02 / Setup</p>
+        <h2>Install</h2>
+        <p class="lede">Monitor Tray needs Windows 10 (version 1809) or newer, on x64 or ARM64.</p>
+      </div>
+      <div class="grid">
+        <div class="card store-card">
+          <h3>Microsoft Store</h3>
+          <p><a href="https://apps.microsoft.com/detail/9NZPK222KC34">Get Monitor Tray from the Microsoft Store</a>. Updates arrive through the Store.</p>
+        </div>
         <div class="card">
           <h3>GitHub release</h3>
           <p>Grab the <code>.msix</code> for your PC from the <a href="https://github.com/baldbeardedbuilder/MonitorTray/releases/latest">latest release</a>. Use <code>x64</code> for most PCs and <code>arm64</code> for Copilot+ PCs and other Arm devices. Double click it and choose Install.</p>
-          <p style="margin-top:10px">Or from PowerShell:</p>
+          <p>Or from PowerShell:</p>
           <pre><code>Add-AppxPackage .\MonitorTray_{VERSION HERE}_x64.msix</code></pre>
-        </div>
-        <div class="card">
-          <h3>Microsoft Store</h3>
-          <p><a href="https://apps.microsoft.com/detail/9NZPK222KC34">Get Monitor Tray from the Microsoft Store</a>. Updates arrive through the Store.</p>
         </div>
         <div class="card">
           <h3>WinGet <span class="soon">coming soon</span></h3>
@@ -111,22 +123,28 @@
     </section>
 
     <section id="use">
-      <p class="eyebrow">Make it yours</p>
-      <h2>Using it</h2>
-      <ol>
+      <div class="section-heading">
+        <p class="eyebrow">03 / Quick start</p>
+        <h2>Using it</h2>
+      </div>
+      <div>
+      <ol class="steps">
         <li>Start Monitor Tray. A new icon shows up in your system tray. If you don't see it, check the hidden icons arrow.</li>
         <li>Click the icon. The flyout opens with every connected monitor.</li>
         <li>Flip a monitor's toggle to turn it off or back on. Or press <strong>Ctrl+Alt+Shift+1</strong> for the first monitor in the list, <strong>2</strong> for the second, and so on. Hover a monitor to see its shortcut.</li>
         <li>Pick a display mode if you want to change how your screens work together.</li>
         <li>Right click the icon and check <strong>Start with Windows</strong> if you want it running every time you sign in. Leave it unchecked if you'd rather launch it yourself.</li>
       </ol>
-      <p>Windows re-applies your display settings whenever a monitor changes state, so your screens will flash for a moment. That's Windows, and Monitor Tray can't skip it.</p>
+      <p class="callout">Windows re-applies your display settings whenever a monitor changes state, so your screens will flash for a moment. That's Windows, and Monitor Tray can't skip it.</p>
+      </div>
     </section>
 
     <section id="faq">
-      <p class="eyebrow">The details</p>
-      <h2>Questions</h2>
-
+      <div class="section-heading">
+        <p class="eyebrow">04 / Help</p>
+        <h2>Questions</h2>
+      </div>
+      <div>
       <details>
         <summary>Does it work with any monitor?</summary>
         <p>It works with the displays Windows knows about, so if a monitor shows up in Settings, it should show up in the flyout. I've only tried it on my own setup, which is why this is a 0.9. If a layout doesn't come back right on yours, open an issue and tell me what you've got plugged in.</p>
@@ -147,12 +165,11 @@
         <p>No. It never connects to the internet. Read the short <a href="privacy.html">privacy policy</a> for the details.</p>
       </details>
 
-      
-
       <details>
         <summary>How do I uninstall it?</summary>
         <p>Open Settings, go to Apps, then Installed apps, find Monitor Tray, and choose Uninstall.</p>
       </details>
+      </div>
     </section>
     </main>
 
