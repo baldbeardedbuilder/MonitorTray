@@ -61,38 +61,36 @@
       </figure>
     </header>
 
-    <section id="features">
+    <section id="features" aria-labelledby="features-title">
       <p class="eyebrow">01 / Features</p>
-      <h2>What it does</h2>
-      <p class="lede">Click the tray icon and a small flyout opens right over it with every monitor you have plugged in.</p>
-      <div class="grid feature-grid">
-        <div class="card">
-          <h3>On and off, per monitor</h3>
-          <p>Each monitor gets its own toggle. Flip it off and that display goes away. Flip it on and it's back.</p>
+      <h2 id="features-title">What it does</h2>
+      <div class="feature-layout">
+        <div class="card feature-spotlight">
+          <div>
+            <p class="eyebrow">Display controls</p>
+            <h3>Give a screen the night off.</h3>
+            <p>Click the tray icon to see every connected monitor. Each one gets its own toggle, so you can turn off the TV and keep working on your main screen.</p>
+            <p class="feature-note">Your last active display always stays on.</p>
+          </div>
+          <div class="display-preview" aria-hidden="true">
+            <p class="display-preview-label">Example setup</p>
+            <div class="display-preview-row"><span>Main monitor</span><span class="display-state">On</span></div>
+            <div class="display-preview-row"><span>Second monitor</span><span class="display-state">On</span></div>
+            <div class="display-preview-row"><span>TV</span><span class="display-state is-off">Off</span></div>
+          </div>
         </div>
-        <div class="card">
-          <h3>Your layout comes back</h3>
-          <p>Position, resolution, refresh rate, and scale are restored when you re-enable a monitor. No dragging displays around in Settings afterward.</p>
+        <div class="card feature-detail">
+          <p class="eyebrow">Layouts &amp; modes</p>
+          <h3>Pick up where you left off</h3>
+          <p>Turn a monitor back on and its position, resolution, refresh rate, and scale come back, even after a restart.</p>
+          <p>Pick PC screen only, Duplicate, Extend, or Second screen only in the flyout. Your current mode is highlighted.</p>
         </div>
-        <div class="card">
-          <h3>Remembers across restarts</h3>
-          <p>Quit the app, reboot, come back tomorrow. It still knows how each monitor was set up.</p>
-        </div>
-        <div class="card">
-          <h3>Display modes in one tap</h3>
-          <p>PC screen only, Duplicate, Extend, or Second screen only. Your current mode is highlighted.</p>
-        </div>
-        <div class="card">
-          <h3>No black screens</h3>
-          <p>It won't let you disable your last active display. Ask me how I know that was worth building.</p>
-        </div>
-        <div class="card">
-          <h3>Keyboard friendly</h3>
-          <p>You can get around the flyout without touching the mouse.</p>
-        </div>
-        <div class="card">
-          <h3>Hotkeys for every monitor</h3>
-          <p>Ctrl+Alt+Shift+1 through 9 toggles each monitor, in flyout order. Map one to a Stream Deck Hotkey button and skip the plugin.</p>
+        <div class="card feature-detail">
+          <p class="eyebrow">Keyboard &amp; hotkeys</p>
+          <h3>Leave the mouse alone</h3>
+          <p>Use the flyout from your keyboard, or toggle a monitor with a shortcut:</p>
+          <p class="hotkey"><kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>1</kbd></p>
+          <p>Use 1 through 9 in flyout order. On a Stream Deck, map the shortcut to a Hotkey button. No plugin needed.</p>
         </div>
       </div>
     </section>
